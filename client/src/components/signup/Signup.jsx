@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { Formik, Field, Form } from "formik";
 import * as Yup from "yup";
 import {
@@ -10,7 +10,7 @@ import { auth, db } from "../../firebase.config";
 import { AuthContext } from "../../context/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import { addDoc, collection } from "firebase/firestore";
+import { doc, setDoc } from "firebase/firestore";
 import { ToastContainer, toast } from "react-toastify";
 
 // Validation schema
@@ -24,13 +24,17 @@ const validationSchema = Yup.object({
     .required("Password is required"),
 });
 
-const SignupForm = () => {
+const Signup = () => {
   const { dispatch } = useContext(AuthContext);
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSignup = async (values) => {
+  const handleSignup = async (values, { resetForm }) => {
     const { email, password, username } = values;
+    setIsLoading(true);
+
     try {
+      // Create user in Firebase Authentication
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         email,
@@ -39,42 +43,48 @@ const SignupForm = () => {
       const user = userCredential.user;
       dispatch({ type: "SIGNUP", payload: user });
 
-      await addDoc(collection(db, "users"), {
+      // Create user document in Firestore
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
         email,
         username,
         date_of_sign_up: new Date(),
-      }).catch((error) => {
-        console.log("Error writing document: ", error);
-        toast.error("Failed to create user in Firestore.");
       });
 
       toast.success("Signup successful!");
+      resetForm();
       navigate("/login");
     } catch (error) {
-      console.log(error);
+      console.error("Signup error:", error);
       toast.error(error.message);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const handleSignUpWithGoogle = async () => {
+    setIsLoading(true);
+
     try {
       const googleAuthProvider = new GoogleAuthProvider();
       const userCredential = await signInWithPopup(auth, googleAuthProvider);
       const user = userCredential.user;
       dispatch({ type: "SIGNUP", payload: user });
 
-      await addDoc(collection(db, "users"), {
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
         email: user.email,
         username: user.displayName || "Anonymous",
-        user_ID_from_Google_Sign_up: user.uid,
         date_of_sign_up: new Date(),
       });
 
       toast.success("Signed up with Google!");
       navigate("/");
     } catch (error) {
-      console.log(error);
+      console.error("Google signup error:", error);
       toast.error(error.message);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -180,9 +190,14 @@ const SignupForm = () => {
               {/* Submit */}
               <button
                 type="submit"
-                className="w-full rounded-full bg-emerald-600 text-white py-2 h-12 font-medium hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 cursor-pointer"
+                disabled={isLoading}
+                className={`w-full rounded-full text-white py-2 h-12 font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 ${
+                  isLoading
+                    ? "bg-emerald-400 cursor-not-allowed"
+                    : "bg-emerald-600 hover:bg-emerald-700 focus:ring-emerald-500 cursor-pointer"
+                }`}
               >
-                Continue
+                {isLoading ? "Processing..." : "Sign Up"}
               </button>
 
               {/* Helper links */}
@@ -210,9 +225,10 @@ const SignupForm = () => {
 
         {/* Google button */}
         <button
-          className="w-full flex item-center justify-center gap-3 rounded-full border border-slate-300 bg-white py-2 pt-[11px] h-12 font-medium text-slate-800 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 cursor-pointer"
+          className="w-full flex items-center justify-center gap-3 rounded-full border border-slate-300 bg-white py-2 pt-[6px] h-12 font-medium text-slate-800 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
           onClick={handleSignUpWithGoogle}
           type="button"
+          disabled={isLoading}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -239,7 +255,9 @@ const SignupForm = () => {
               d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"
             ></path>
           </svg>
-          <span className="pt-[2px]">Continue with Google</span>
+          <span className="pt-[2px]">
+            {isLoading ? "Processing..." : "Continue with Google"}
+          </span>
         </button>
 
         <p className="text-gray-400 text-[13px] mt-6 leading-5">
@@ -258,4 +276,4 @@ const SignupForm = () => {
   );
 };
 
-export default SignupForm;
+export default Signup;

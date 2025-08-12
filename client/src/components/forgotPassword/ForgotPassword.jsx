@@ -12,7 +12,7 @@ const validationSchema = Yup.object({
     .required("Email is required"),
 });
 
-const ForgotPasswordForm = () => {
+const ForgotPassword = () => {
   const handlePasswordReset = async (values) => {
     const { email } = values;
 
@@ -75,4 +75,4 @@ const ForgotPasswordForm = () => {
   );
 };
 
-export default ForgotPasswordForm;
+export default ForgotPassword;

@@ -2,11 +2,11 @@ import "./normal.css";
 import "./App.css";
 import LandingPage from "./pages/LandingPage";
 import Home from "./pages/Home";
-import LoginForm from "./components/login/LoginForm";
+import Login from "./components/login/Login";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "./context/AuthContext";
-import ForgotPasswordForm from "./components/forgotPassword/ForgotPassword";
+import ForgotPassword from "./components/forgotPassword/ForgotPassword";
 
 function App() {
   const { currentUser } = useContext(AuthContext);
@@ -29,8 +29,8 @@ function App() {
           }
         />
         <Route exact path="signup" element={<LandingPage />} />
-        <Route exact path="forgot-password" element={<ForgotPasswordForm />} />
-        <Route exact path="login" element={<LoginForm />} />
+        <Route exact path="forgot-password" element={<ForgotPassword />} />
+        <Route exact path="login" element={<Login />} />
       </Routes>
     </div>
   );

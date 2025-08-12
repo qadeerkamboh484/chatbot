@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import SignupForm from "../components/signup/SignUpForm";
+import Signup from "../components/signup/Signup";
 import { useNavigate } from "react-router-dom";
 import { GiChaingun } from "react-icons/gi";
 
@@ -14,7 +14,7 @@ const LandingPage = () => {
   };
 
   if (isSignupFormVisible) {
-    return <SignupForm />;
+    return <Signup />;
   }
 
   return (
