@@ -28,7 +28,7 @@ const NavLinks = ({ svg, link, text, setChatLog }) => {
       style={{ textDecoration: "none" }}
       onClick={() => handleClick(text)}
     >
-      <div className="navPrompt">
+      <div className="flex items-center gap-4 mb-3 ps-3">
         {svg}
         <p>{text}</p>
       </div>

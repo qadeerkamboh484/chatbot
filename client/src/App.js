@@ -7,12 +7,13 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "./context/AuthContext";
 import ForgotPassword from "./components/forgotPassword/ForgotPassword";
+import ResetPassword from "./components/resetPassword/ResetPassword";
 
 function App() {
   const { currentUser } = useContext(AuthContext);
 
   const RequireAuth = ({ children }) => {
-    return currentUser ? children : <Navigate to="signup" />;
+    return currentUser ? children : <Navigate to="auth/signup" />;
   };
 
   return (
@@ -28,12 +29,25 @@ function App() {
             </RequireAuth>
           }
         />
-        <Route exact path="signup" element={<LandingPage />} />
-        <Route exact path="forgot-password" element={<ForgotPassword />} />
-        <Route exact path="login" element={<Login />} />
+        <Route exact path="auth/signup" element={<LandingPage />} />
+        <Route exact path="auth/forgot-password" element={<ForgotPassword />} />
+        <Route exact path="auth/reset-password" element={<ResetPassword />} />
+        <Route exact path="auth/login" element={<Login />} />
       </Routes>
     </div>
   );
 }
 
 export default App;
+
+
+
+// const firebaseConfig = {
+//   apiKey: "AIzaSyC0TFbyKT3_OR9sHFXKNLnCy8ZqJHTJeWU",
+//   authDomain: "chatbot-3645f.firebaseapp.com",
+//   projectId: "chatbot-3645f",
+//   storageBucket: "chatbot-3645f.firebasestorage.app",
+//   messagingSenderId: "571354771045",
+//   appId: "1:571354771045:web:547890895419ed6933608c",
+//   measurementId: "G-WLG2836SDS",
+// };

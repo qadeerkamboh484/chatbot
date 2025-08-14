@@ -1,93 +1,270 @@
-# Talkbot App
+# Chatbot – ChatGPT-style Web App
 
-A conversational AI app inspired by OpenAI's GPT-3 language model, built with Create React App.
+A ChatGPT-inspired AI assistant built with **React**, **Tailwind CSS**, **Firebase Authentication** (Email/Password + Google), **Context API** for state, and the **OpenAI API**.  
+Supports multiple chat sessions, editable chat titles, local storage persistence, and a clean, responsive UI.
+
+> **University of Okara – BSCS Final Project**  
+> Team: Zohaib Rafique (F21-BSSE-5002 / 21-uo-03859), M Qadeer Iqbal (F20-BSSE-5008 / 20-uo-5540), Muhammad Wasif Nawaz (F21-BSSE-5120 / 21-uo-03822)
+
+---
+
+## Table of Contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Folder Structure](#folder-structure)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Environment Variables](#environment-variables)
+  - [Firebase Setup](#firebase-setup)
+  - [OpenAI Setup (Recommended: Proxy)](#openai-setup-recommended-proxy)
+- [Run & Build](#run--build)
+- [Usage Guide](#usage-guide)
+- [Data & Privacy](#data--privacy)
+- [Troubleshooting](#troubleshooting)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License](#license)
+- [Team](#team)
+
+---
 
 ## Features
 
-- Natural language processing and understanding
-- Context-aware responses
-- Ability to converse on a variety of topics
-- React-based front-end for easy user interaction
-- Node.js back-end for communication with the OpenAI API
+- **Welcome/Landing page** with clear entry points: **Log In** / **Sign Up**.
+- **Authentication** via **Firebase**:
+  - Email & Password (Register / Login)
+  - **Google Sign-In**
+  - **Forgot Password** (email link) & **Reset Password**
+- **Chatbot landing screen** (ChatGPT-inspired):
+  - Popular prompt suggestions (quick chips)
+  - Manual prompt input
+- **Chats & prompts**
+  - Create **multiple chat sessions**
+  - **Switch** between chats from sidebar
+  - **Auto-title** chat using the first user prompt, with **Rename** or **Delete**
+  - **Edit/Delete** any searched prompt item
+  - **Persist chats in Local Storage**
+- **Sidebar**
+  - Chat list
+  - **User menu at the bottom** (Profile/Settings/Logout)
+- **Responsive UI** with Tailwind CSS
 
-## Requirements
+---
 
-- Node JS
-- npm
-- [Create Open AI account](https://beta.openai.com/signup/)
+## Screenshots
 
-## Setup
+> Add your images to `docs/screenshots/` and update the paths below.
 
-1. Clone the repository
+- Welcome: `docs/screenshots/welcome.png`  
+- Sign Up: `docs/screenshots/signup.png`  
+- Login: `docs/screenshots/login.png`  
+- Forgot Password: `docs/screenshots/forgot.png`  
+- Reset Password: `docs/screenshots/reset.png`  
+- Chatbot Home: `docs/screenshots/home.png`  
+- Conversation: `docs/screenshots/conversation.png`  
+- Edit Chat: `docs/screenshots/edit-chat.png`  
+- Delete Chat: `docs/screenshots/delete-chat.png`  
 
-```
-git clone https://github.com/dhiant/react-chatGPT-clone.git
-```
+---
 
-2. Install client dependencies
+## Tech Stack
 
-```
-cd client
+- **Frontend:** React (JS), Tailwind CSS, React Router, Context API
+- **Auth & Hosting (optional):** Firebase Auth (+ Google provider)
+- **AI:** OpenAI API (chat/completions)
+- **State & Storage:** Context API + `localStorage`
+- **Tooling:** npm / yarn, Node 18+
+
+---
+
+## Architecture
+
+\`\`\`
+[Browser/React SPA]
+   ├─ UI (Tailwind) + Router
+   ├─ Context (auth, chats)
+   ├─ Services
+   │    ├─ firebase (auth helpers)
+   │    └─ api (OpenAI proxy client)
+   └─ localStorage (sessions, messages)
+
+[Serverless/Proxy API - recommended]
+   └─ /api/chat -> forwards to OpenAI (hides API key)
+
+[Firebase]
+   └─ Authentication (Email/Password, Google)
+\`\`\`
+
+---
+
+## Folder Structure
+
+\`\`\`
+src/
+  components/
+    Auth/
+    Chat/
+    Layout/
+  context/
+    AuthContext.js
+    ChatContext.js
+  pages/
+    Welcome.jsx
+    Login.jsx
+    Signup.jsx
+    ForgotPassword.jsx
+    ResetPassword.jsx
+    ChatHome.jsx
+  services/
+    firebase.js
+    openaiClient.js
+  hooks/
+  utils/
+  App.jsx
+  main.jsx
+public/
+docs/
+  screenshots/
+\`\`\`
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js** v18+ and **npm** or **yarn**
+- A **Firebase Project** with Authentication enabled
+- An **OpenAI API key**
+
+### Environment Variables
+
+Create a \`.env\` file in the project root:
+
+\`\`\`bash
+REACT_APP_FIREBASE_API_KEY=your_firebase_api_key
+REACT_APP_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+REACT_APP_FIREBASE_PROJECT_ID=your_project_id
+REACT_APP_FIREBASE_APP_ID=your_firebase_app_id
+REACT_APP_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+REACT_APP_API_BASE_URL=http://localhost:8787
+\`\`\`
+
+### Firebase Setup
+
+1. Create a Firebase project
+2. Enable **Authentication** → **Sign-in method**
+3. Add your app and set config in `.env`
+4. Add domain in **Authorized domains**
+
+### OpenAI Setup (Proxy)
+
+Minimal Node/Express proxy example:
+
+\`\`\`js
+import express from "express";
+import fetch from "node-fetch";
+import cors from "cors";
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+app.post("/api/chat", async (req, res) => {
+  const r = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Authorization": \`Bearer \${process.env.OPENAI_API_KEY}\`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: "gpt-3.5-turbo",
+      messages: req.body.messages
+    })
+  });
+  res.json(await r.json());
+});
+
+app.listen(8787, () => console.log("Proxy running on http://localhost:8787"));
+\`\`\`
+
+---
+
+## Run & Build
+
+\`\`\`bash
 npm install
-```
+npm start   # or npm run dev
+npm run build
+\`\`\`
 
-3. Install server dependencies
+---
 
-```
-cd server
-npm install
-```
+## Usage Guide
 
-4. Get your Open AI API key from [Open AI API Key](https://platform.openai.com/account/api-keys)
+### 1) Welcome
+- Log In / Sign Up buttons
 
-5. Environment Variable Setup
+### 2) Auth
+- Register, Login, Forgot, Reset
+- Firebase Email/Password + Google
 
-- Go to server folder and create .env file in root of server folder and create a variable REACT_APP_OPENAI_API_KEY = [ Your Open AI key here ] insise .env file as
+### 3) Chatbot Home
+- Popular prompts
+- Manual input
 
-```
-REACT_APP_OPENAI_API_KEY = [Your Open AI key here]
+### 4) Chats
+- Create, switch, rename, delete
+- Stored in localStorage
+- Edit/delete prompts
 
-```
-6. Configure Firebase 
-- Go to [firbase console](https://console.firebase.google.com/) & click on add project, follow the guidelines to create new firebase project
-- Once project is created you'll see the config file generated for you. If you do not find the config file, see the Project Overview section on the left panel. Just click the gear icon     which is at the right of Project Overview, there you'll see the Project Setting. 
-- Click on the Project Setting, scroll to the bottom there you'll see "Your apps" section. You need to select web with <mark> </> </mark> symbols. Click on the icon and follow along to add firebase to your web app. Once you'll have your config file update your firebase.config file in the client/src folder. 
+### 5) Sidebar
+- Chat list + user menu
+- Logout
 
-## Usage
+---
 
-1. Start the client
+## Data & Privacy
 
-```
-cd client
-npm start
-```
+- Chats in localStorage
+- Auth only in Firebase
+- OpenAI receives prompts via proxy
 
-2. Start the server
+---
 
-```
-cd server
-node index.js
-```
+## Troubleshooting
 
-- Check if your client application run on port 3000 with the development environment configuration, so in your browser just go to http://localhost:3000
+- Add `localhost` to Firebase auth domains
+- Google popup blocked → allow popups
+- OpenAI key invalid → check proxy
 
-- Check if your server application run on port 4000
+---
 
-## Contribution
+## Roadmap
 
-All contributions are welcome. Feel free to open an issue or create a pull request. And I will be more than happy for sponsors.
+- Export/import chats
+- Dark mode
+- Firestore sync
 
-<a href="https://www.buymeacoffee.com/sushantdhimal" target="_blank"><img src="./client/public/buymeacoffee.png" alt="Buy Me A Coffee" style="height: 50px !important;width: 200px !important;" ></a>
+---
 
-## Liscence
+## Contributing
 
-This project is licensed under the Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0) license.
+Fork, branch, commit, PR.
 
-This means that you can use, copy, and modify the code as long as you give credit to the original author (attribution), don't use it for commercial purposes (non-commercial), and distribute any modifications under the same license (share alike).
+---
 
-Please note that this license applies to the code in this repository only, and does not apply to the OpenAI API, which is subject to its own license agreement.
+## License
 
-[Liscence](LISCENCE)
+MIT
 
+---
 
-https://github.com/dhiant/react-chatGPT-clone
+## Team
+
+- Zohaib Rafique — F21-BSSE-5002 — 21-uo-03859
+- M Qadeer Iqbal — F20-BSSE-5008 — 20-uo-5540
+- Muhammad Wasif Nawaz — F21-BSSE-5120 — 21-uo-03822
